@@ -1,0 +1,11 @@
+﻿*.wasm
+*.ll
+
+coverage/
+dist/
+node_modules/
+.ferramentas/
+
+planos/
+.claude/
+CLAUDE.md
