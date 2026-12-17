@@ -37,12 +37,12 @@ describe('CompiladorWasm e Tradutor Win32 -> WASI/Canvas', () => {
 
     it('executa shims de host Canvas/Math no ambiente JS', () => {
         const retangulos: number[][] = [];
-        const host = criarImportsHostWasm({
+        const { env } = criarImportsHostWasm({
             aoRetangulo: (x, y, w, h) => retangulos.push([x, y, w, h])
         });
 
-        expect(host.pp_math_muldiv(4, 5, 2)).toBe(10);
-        host.pp_gdi_rectangle(0, 10, 20, 50, 80);
+        expect(env.pp_math_muldiv(4, 5, 2)).toBe(10);
+        env.pp_gdi_rectangle(0, 10, 20, 50, 80);
         expect(retangulos).toEqual([[10, 20, 40, 60]]);
     });
 });
