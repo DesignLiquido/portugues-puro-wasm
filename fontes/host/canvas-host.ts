@@ -17,6 +17,7 @@ export interface OpcoesHostWasm {
     aoEscrever?: (texto: string) => void;
     aoRetangulo?: (x: number, y: number, w: number, h: number, corPreenchimento: string, corBorda: string) => void;
     aoElipse?: (cx: number, cy: number, rx: number, ry: number, corPreenchimento: string, corBorda: string) => void;
+    aoFatia?: (cx: number, cy: number, rx: number, ry: number, angInicio: number, angFim: number, corPreenchimento: string, corBorda: string) => void;
     aoLinha?: (x1: number, y1: number, x2: number, y2: number, corBorda: string) => void;
     aoPixel?: (x: number, y: number, cor: string) => void;
     aoTexto?: (texto: string, x: number, y: number, corTexto: string, fonte: string) => void;
@@ -59,6 +60,30 @@ export function criarImportsHostWasm(opcoes: OpcoesHostWasm = {}): {
 
     const env: Record<string, (...args: number[]) => number> = {
         pp_math_muldiv: (a: number, b: number, c: number) => (c !== 0 ? Math.trunc((a * b) / c) : 0),
+        pp_math_hls_to_rgb: (hue: number, lum: number, sat: number) => {
+            const h = ((hue % 240) + 240) % 240 / 240;
+            const l = Math.max(0, Math.min(240, lum)) / 240;
+            const s = Math.max(0, Math.min(240, sat)) / 240;
+            const hue2rgb = (p: number, q: number, t: number) => {
+                if (t < 0) t += 1;
+                if (t > 1) t -= 1;
+                if (t < 1 / 6) return p + (q - p) * 6 * t;
+                if (t < 1 / 2) return q;
+                if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+                return p;
+            };
+            let r: number, g: number, b: number;
+            if (s === 0) {
+                r = g = b = l;
+            } else {
+                const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+                const p = 2 * l - q;
+                r = hue2rgb(p, q, h + 1 / 3);
+                g = hue2rgb(p, q, h);
+                b = hue2rgb(p, q, h - 1 / 3);
+            }
+            return (Math.round(r * 255)) | (Math.round(g * 255) << 8) | (Math.round(b * 255) << 16);
+        },
 
         // --- user32 (Janelas e Eventos) ---
         pp_ui_create_window_ex_a: () => 1,
@@ -137,6 +162,16 @@ export function criarImportsHostWasm(opcoes: OpcoesHostWasm = {}): {
             const rx = (right - left) / 2;
             const ry = (bottom - top) / 2;
             opcoes.aoElipse?.(left + rx, top + ry, rx, ry, corPreenchimento, corBorda);
+            return 1;
+        },
+        pp_gdi_pie: (_hdc: number, left: number, top: number, right: number, bottom: number, x1: number, y1: number, x2: number, y2: number) => {
+            const cx = (left + right) / 2;
+            const cy = (top + bottom) / 2;
+            const rx = (right - left) / 2;
+            const ry = (bottom - top) / 2;
+            const a1 = Math.atan2(y1 - cy, x1 - cx);
+            const a2 = Math.atan2(y2 - cy, x2 - cx);
+            opcoes.aoFatia?.(cx, cy, rx, ry, a1, a2, corPreenchimento, corBorda);
             return 1;
         },
         pp_gdi_move_to: (_hdc: number, x: number, y: number, _pt: number) => {
