@@ -23,6 +23,7 @@
     "exclude": [
         "coverage",
         "dist/**/*",
+        "ferramentas",
         "jest.config.ts",
         "node_modules",
         "testes"
