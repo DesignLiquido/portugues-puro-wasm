@@ -1,6 +1,6 @@
 {
   "name": "@designliquido/portugues-puro-wasm",
-  "version": "0.0.0",
+  "version": "0.0.1",
   "description": "Compilador WebAssembly para Português Puro com tradução automática de DLLs Windows para WASI e HTML5 Canvas.",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
