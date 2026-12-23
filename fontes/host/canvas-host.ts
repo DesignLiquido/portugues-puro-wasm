@@ -216,7 +216,36 @@ export function criarImportsHostWasm(opcoes: OpcoesHostWasm = {}): {
         pp_gdip_create_bitmap: () => proximoHandle++,
         pp_gdip_draw_image: () => 0,
         pp_gdip_clone_bitmap: () => proximoHandle++,
-        pp_gdip_dispose_image: () => 0
+        pp_gdip_dispose_image: () => 0,
+
+        // --- Módulos agnósticos (graficos) ---
+        pp_graf_cor_pincel: (colorref: number) => {
+            corPreenchimento = colorrefParaCss(colorref);
+            return 1;
+        },
+        pp_graf_cor_caneta: (_largura: number, colorref: number) => {
+            corBorda = colorrefParaCss(colorref);
+            return 1;
+        },
+        pp_graf_retangulo: (left: number, top: number, right: number, bottom: number) =>
+            env.pp_gdi_rectangle(0, left, top, right, bottom),
+        pp_graf_elipse: (left: number, top: number, right: number, bottom: number) =>
+            env.pp_gdi_ellipse(0, left, top, right, bottom),
+        pp_graf_fatia: (left: number, top: number, right: number, bottom: number, x1: number, y1: number, x2: number, y2: number) =>
+            env.pp_gdi_pie(0, left, top, right, bottom, x1, y1, x2, y2),
+        pp_graf_fonte: (height: number, facePtr: number) => {
+            const mem = opcoes.obterMemoria?.();
+            const familia = mem && facePtr ? lerStringC(mem, facePtr) : 'sans-serif';
+            const tamanho = Math.max(8, Math.abs(height || 16));
+            fonteAtual = `${tamanho}px ${familia || 'sans-serif'}`;
+            return 1;
+        },
+        pp_graf_cor_texto: (colorref: number) => {
+            corTexto = colorrefParaCss(colorref);
+            return colorref;
+        },
+        pp_graf_texto: (x: number, y: number, textoPtr: number, len: number) =>
+            env.pp_gdi_text_out_a(0, x, y, textoPtr, len)
     };
 
     return { env, enfileirarEvento };

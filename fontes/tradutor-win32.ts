@@ -52,6 +52,21 @@ const TABELA_EXPLICITA: Record<string, Record<string, Omit<MapeamentoWin32Wasm, 
     'shlwapi.dll': {
         ColorHLSToRGB: { moduloWasm: 'env', simboloWasm: 'pp_math_hls_to_rgb', categoria: 'math' },
         ColorRGBToHLS: { moduloWasm: 'env', simboloWasm: 'pp_math_rgb_to_hls', categoria: 'math' }
+    },
+    // Módulos agnósticos de plataforma (Plano 06)
+    cores: {
+        hsl_para_rgb: { moduloWasm: 'env', simboloWasm: 'pp_math_hls_to_rgb', categoria: 'math' },
+        rgb_para_hsl: { moduloWasm: 'env', simboloWasm: 'pp_math_rgb_to_hls', categoria: 'math' }
+    },
+    graficos: {
+        cor_pincel: { moduloWasm: 'env', simboloWasm: 'pp_graf_cor_pincel', categoria: 'canvas' },
+        cor_caneta: { moduloWasm: 'env', simboloWasm: 'pp_graf_cor_caneta', categoria: 'canvas' },
+        retangulo: { moduloWasm: 'env', simboloWasm: 'pp_graf_retangulo', categoria: 'canvas' },
+        elipse: { moduloWasm: 'env', simboloWasm: 'pp_graf_elipse', categoria: 'canvas' },
+        fatia: { moduloWasm: 'env', simboloWasm: 'pp_graf_fatia', categoria: 'canvas' },
+        fonte: { moduloWasm: 'env', simboloWasm: 'pp_graf_fonte', categoria: 'canvas' },
+        cor_texto: { moduloWasm: 'env', simboloWasm: 'pp_graf_cor_texto', categoria: 'canvas' },
+        texto: { moduloWasm: 'env', simboloWasm: 'pp_graf_texto', categoria: 'canvas' }
     }
 };
 
@@ -67,7 +82,9 @@ const PREFIXO_POR_DLL: Record<string, { moduloWasm: string; prefixo: string; cat
     'ole32.dll': { moduloWasm: 'env', prefixo: 'pp_sys', categoria: 'sys' },
     'comdlg32.dll': { moduloWasm: 'env', prefixo: 'pp_sys', categoria: 'sys' },
     'winmm.dll': { moduloWasm: 'env', prefixo: 'pp_sys', categoria: 'sys' },
-    'shlwapi.dll': { moduloWasm: 'env', prefixo: 'pp_math', categoria: 'math' }
+    'shlwapi.dll': { moduloWasm: 'env', prefixo: 'pp_math', categoria: 'math' },
+    graficos: { moduloWasm: 'env', prefixo: 'pp_graf', categoria: 'canvas' },
+    cores: { moduloWasm: 'env', prefixo: 'pp_math', categoria: 'math' }
 };
 
 function paraSnakeCase(nome: string): string {
